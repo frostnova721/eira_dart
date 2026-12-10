@@ -5,7 +5,7 @@ import "package:crypto/crypto.dart";
 import "package:hooks/hooks.dart";
 
 const releaseTag = "v0.1.0";
-const windowsX64SHA = "5c9422873123bfaaa7a056a3c0ea55ac244f7f3f8f5394ab77cd7711878a8cc2";
+const windowsX64SHA = "05cb594b499ca497dfc9ae01573e30dc42c14b93d080f72e15c981c76d0605ec";
 const androidArm64SHA = '5727239a2f72d6eafede5a87e804ba16d91c2c9338689f8e7b6a7e9487c5fef3';
 
 void main(List<String> args) async {
