@@ -125,5 +125,16 @@ jobs:
         env:
           BASE_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          gh pr create --base "$BASE_BRANCH" --head "release/$TAG-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --title "Pin Eira binaries for $TAG" \
-            --body "Updates the Windows x64 and Android ARM64 SHA-256 hashes for Eira $REVISION."
+          branch="release/$TAG-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          if result=$(gh pr create --base "$BASE_BRANCH" --head "$branch" \
+            --title "Pin Eira binaries for $TAG" \
+            --body "Updates the Windows x64 and Android ARM64 SHA-256 hashes for Eira $REVISION." 2>&1); then
+            echo "$result"
+          elif [[ "$result" == *"GitHub Actions is not permitted to create or approve pull requests"* ]]; then
+            url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BASE_BRANCH...$branch?expand=1"
+            echo "::warning::Native release published. Open the manifest PR manually at $url"
+            echo "[$TAG was published. Open the manifest pull request]($url)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "$result" >&2
+            exit 1
+          fi
