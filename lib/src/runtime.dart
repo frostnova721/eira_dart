@@ -16,18 +16,48 @@ final class EiraRuntime {
   final _closeCallbacks = <String, void Function()>{};
   bool _inSyncCallback = false;
 
-  factory EiraRuntime.load(String source) {
+  /// Compiles [source] with optional SDK scrolls keyed by full tether name.
+  factory EiraRuntime.load(
+    String source, {
+    Map<String, String> modules = const {},
+  }) {
     if (source.contains("\u0000")) {
       throw ArgumentError('Eira source contains a NUL character.');
     }
 
-    final errorSlot = calloc<Pointer<Utf8>>();
+    return using((arena) {
+      final sourcePtr = source.toNativeUtf8(allocator: arena);
+      final errorSlot = arena<Pointer<Utf8>>();
+      final moduleCount = modules.length;
+      final moduleArray = moduleCount == 0
+          ? nullptr.cast<native.NativeModule>()
+          : arena<native.NativeModule>(moduleCount);
 
-    try {
-      final sourcePtr = source.toNativeUtf8(allocator: calloc);
+      var index = 0;
+      for (final module in modules.entries) {
+        if (module.key.isEmpty || module.key.contains('\u0000')) {
+          throw ArgumentError(
+            'Eira module names must be nonempty and contain no NUL.',
+          );
+        }
+        if (module.value.contains('\u0000')) {
+          throw ArgumentError(
+            'Eira module "${module.key}" contains a NUL character.',
+          );
+        }
+        moduleArray[index]
+          ..name = module.key.toNativeUtf8(allocator: arena)
+          ..source = module.value.toNativeUtf8(allocator: arena);
+        index++;
+      }
 
       try {
-        final handle = native.eiraLoad(sourcePtr, errorSlot);
+        final handle = native.eiraLoad(
+          sourcePtr,
+          moduleArray,
+          moduleCount,
+          errorSlot,
+        );
         if (handle == nullptr) {
           final error = errorSlot.value;
           throw FormatException(
@@ -39,12 +69,9 @@ final class EiraRuntime {
 
         return EiraRuntime._(handle);
       } finally {
-        calloc.free(sourcePtr);
+        if (errorSlot.value != nullptr) native.eiraFreeError(errorSlot.value);
       }
-    } finally {
-      if (errorSlot.value != nullptr) native.eiraFreeError(errorSlot.value);
-      calloc.free(errorSlot);
-    }
+    });
   }
 
   Pointer<native.NativeRuntime> get _liveHandle {

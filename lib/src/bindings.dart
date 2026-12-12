@@ -6,6 +6,11 @@ final class NativeRuntime extends Opaque {}
 
 final class NativeReply extends Opaque {}
 
+final class NativeModule extends Struct {
+  external Pointer<Utf8> name;
+  external Pointer<Utf8> source;
+}
+
 const _asset = "package:eira_dart/src/bindings.dart";
 
 @Native<Pointer<NativeRuntime> Function(Pointer<Utf8>)>(
@@ -47,12 +52,18 @@ external void eiraReply(
   int len,
 );
 
-@Native<Pointer<NativeRuntime> Function(Pointer<Utf8>, Pointer<Pointer<Utf8>>)>(
-  symbol: "eira_load",
-  assetId: _asset,
-)
+@Native<
+  Pointer<NativeRuntime> Function(
+    Pointer<Utf8>,
+    Pointer<NativeModule>,
+    Size,
+    Pointer<Pointer<Utf8>>,
+  )
+>(symbol: "eira_load", assetId: _asset)
 external Pointer<NativeRuntime> eiraLoad(
   Pointer<Utf8> source,
+  Pointer<NativeModule> modules,
+  int moduleCount,
   Pointer<Pointer<Utf8>> outError,
 );
 
