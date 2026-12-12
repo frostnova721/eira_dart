@@ -17,9 +17,19 @@ void main(List<String> args) async {
         file: 'eira_ffi.dll',
         overrideKey: 'local_dll',
       ),
+      (OS.android, Architecture.arm) => (
+        folder: 'android-arm',
+        file: 'libeira_ffi-armeabi-v7a.so',
+        overrideKey: 'local_android_arm_so',
+      ),
+      (OS.android, Architecture.x64) => (
+        folder: 'android-x64',
+        file: 'libeira_ffi-x86_64.so',
+        overrideKey: 'local_android_x64_so',
+      ),
       (OS.android, Architecture.arm64) => (
         folder: 'android-arm64',
-        file: 'libeira_ffi.so',
+        file: 'libeira_ffi-arm64-v8a.so',
         overrideKey: 'local_android_arm64_so',
       ),
       _ => throw UnsupportedError(
@@ -47,24 +57,41 @@ void main(List<String> args) async {
           'Set ${asset.overrideKey} to a rebuilt Eira library.',
         );
       }
+      // The first release shipped only one Android ABI.
+      final releaseFile =
+          releaseTag == 'native-v0.1.0' && asset.folder == 'android-arm64'
+          ? 'libeira_ffi.so'
+          : asset.file;
       final hashes = pin['sha256'];
-      final digest = hashes is Map<String, dynamic> ? hashes[asset.file] : null;
+      final digest = hashes is Map<String, dynamic>
+          ? hashes[releaseFile]
+          : null;
+      if (hashes is Map<String, dynamic> && !hashes.containsKey(releaseFile)) {
+        throw UnsupportedError(
+          '$releaseTag does not include ${asset.folder}. '
+          'Use a newer native release or set ${asset.overrideKey}.',
+        );
+      }
       if (releaseTag is! String ||
           !RegExp(r'^native-v[0-9]+\.[0-9]+\.[0-9]+$').hasMatch(releaseTag) ||
           digest is! String ||
           !RegExp(r'^[0-9a-f]{64}$').hasMatch(digest)) {
-        throw FormatException('Invalid Eira release pin for ${asset.file}.');
+        throw FormatException('Invalid Eira release pin for $releaseFile.');
       }
 
+      // Release assets share a directory, but each ABI bundles the same SONAME.
+      final filename = target.targetOS == OS.android
+          ? 'libeira_ffi.so'
+          : asset.file;
       library = File.fromUri(
         inp.outputDirectory.resolve(
-          '$releaseTag/${asset.folder}/$digest/${asset.file}',
+          '$releaseTag/${asset.folder}/$digest/$filename',
         ),
       );
       await fetchVerified(
         Uri.https(
           'github.com',
-          '/frostnova721/eira_dart/releases/download/$releaseTag/${asset.file}',
+          '/frostnova721/eira_dart/releases/download/$releaseTag/$releaseFile',
         ),
         library,
         digest,

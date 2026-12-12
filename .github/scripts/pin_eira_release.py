@@ -21,7 +21,12 @@ def main():
         parser.error("Expected a full Eira commit SHA.")
 
     hashes = {}
-    for name in ("eira_ffi.dll", "libeira_ffi.so"):
+    for name in (
+        "eira_ffi.dll",
+        "libeira_ffi-arm64-v8a.so",
+        "libeira_ffi-armeabi-v7a.so",
+        "libeira_ffi-x86_64.so",
+    ):
         with (args.asset_directory / name).open("rb") as binary:
             hashes[name] = hashlib.file_digest(binary, "sha256").hexdigest()
 
