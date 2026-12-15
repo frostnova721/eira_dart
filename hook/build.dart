@@ -17,6 +17,16 @@ void main(List<String> args) async {
         file: 'eira_ffi.dll',
         overrideKey: 'local_dll',
       ),
+      (OS.linux, Architecture.x64) => (
+        folder: 'linux-x64',
+        file: 'libeira_ffi-linux-x86_64.so',
+        overrideKey: 'local_linux_x64_so',
+      ),
+      (OS.linux, Architecture.arm64) => (
+        folder: 'linux-arm64',
+        file: 'libeira_ffi-linux-aarch64.so',
+        overrideKey: 'local_linux_arm64_so',
+      ),
       (OS.android, Architecture.arm) => (
         folder: 'android-arm',
         file: 'libeira_ffi-armeabi-v7a.so',
@@ -80,7 +90,8 @@ void main(List<String> args) async {
       }
 
       // Release assets share a directory, but each ABI bundles the same SONAME.
-      final filename = target.targetOS == OS.android
+      final filename =
+          target.targetOS == OS.android || target.targetOS == OS.linux
           ? 'libeira_ffi.so'
           : asset.file;
       library = File.fromUri(

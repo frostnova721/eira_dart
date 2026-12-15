@@ -23,6 +23,8 @@ def main():
     hashes = {}
     for name in (
         "eira_ffi.dll",
+        "libeira_ffi-linux-x86_64.so",
+        "libeira_ffi-linux-aarch64.so",
         "libeira_ffi-arm64-v8a.so",
         "libeira_ffi-armeabi-v7a.so",
         "libeira_ffi-x86_64.so",

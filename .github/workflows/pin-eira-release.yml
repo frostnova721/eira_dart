@@ -38,6 +38,18 @@ jobs:
           - runner: windows-2022
             target: x86_64-pc-windows-msvc
             file: eira_ffi.dll
+            dart_arch: x64
+            override_key: local_dll
+          - runner: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            file: libeira_ffi-linux-x86_64.so
+            dart_arch: x64
+            override_key: local_linux_x64_so
+          - runner: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+            file: libeira_ffi-linux-aarch64.so
+            dart_arch: arm64
+            override_key: local_linux_arm64_so
           - runner: ubuntu-24.04
             target: aarch64-linux-android
             file: libeira_ffi-arm64-v8a.so
@@ -67,7 +79,7 @@ jobs:
         working-directory: eira
         run: rustup target add ${{ matrix.target }}
       - name: Configure Android NDK
-        if: runner.os == 'Linux'
+        if: matrix.clang != ''
         run: |
           ndk_version=28.2.13676358
           ndk="$ANDROID_SDK_ROOT/ndk/$ndk_version"
@@ -83,12 +95,16 @@ jobs:
         working-directory: eira
         run: cargo build --locked --release -p eira_ffi --target ${{ matrix.target }}
       - uses: dart-lang/setup-dart@v1
-        if: runner.os == 'Windows'
-      - name: Test Dart against the release DLL
-        if: runner.os == 'Windows'
+        if: matrix.dart_arch != ''
+        with:
+          architecture: ${{ matrix.dart_arch }}
+      - name: Test Dart against the native release library
+        if: matrix.dart_arch != ''
         shell: bash
         run: |
-          printf '\nhooks:\n  user_defines:\n    eira_dart:\n      local_dll: eira/target/x86_64-pc-windows-msvc/release/eira_ffi.dll\n' >> pubspec.yaml
+          binary=libeira_ffi.so
+          if [[ "$RUNNER_OS" == "Windows" ]]; then binary=eira_ffi.dll; fi
+          printf '\nhooks:\n  user_defines:\n    eira_dart:\n      ${{ matrix.override_key }}: eira/target/${{ matrix.target }}/release/%s\n' "$binary" >> pubspec.yaml
           dart pub get
           dart analyze lib test hook
           dart test
@@ -137,7 +153,8 @@ jobs:
       - name: Publish native assets
         run: |
           gh release create "$TAG" assets/eira_ffi.dll assets/libeira_ffi-arm64-v8a.so \
-            assets/libeira_ffi-armeabi-v7a.so assets/libeira_ffi-x86_64.so hook/eira_release.json \
+            assets/libeira_ffi-armeabi-v7a.so assets/libeira_ffi-x86_64.so \
+            assets/libeira_ffi-linux-x86_64.so assets/libeira_ffi-linux-aarch64.so hook/eira_release.json \
             --target "$(git rev-parse HEAD)" --title "Eira native libraries $TAG" \
             --notes "Built from frostnova721/eira-lang@$REVISION" --latest=false
       - name: Open manifest pull request
@@ -147,7 +164,7 @@ jobs:
           branch="release/$TAG-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           if result=$(gh pr create --base "$BASE_BRANCH" --head "$branch" \
             --title "Pin Eira binaries for $TAG" \
-            --body "Updates the Windows x64 and Android ARMv7, ARM64 and x86-64 SHA-256 hashes for Eira $REVISION." 2>&1); then
+            --body "Updates the Windows x64, Linux x64 and ARM64, and Android ARMv7, ARM64 and x86-64 SHA-256 hashes for Eira $REVISION." 2>&1); then
             echo "$result"
           elif [[ "$result" == *"GitHub Actions is not permitted to create or approve pull requests"* ]]; then
             url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BASE_BRANCH...$branch?expand=1"
