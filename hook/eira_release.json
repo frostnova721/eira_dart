@@ -1,8 +1,10 @@
 {
-  "releaseTag": "native-v0.1.1",
+  "releaseTag": "native-v0.1.2",
   "revision": "c0afdb7819d0023566e7f679eb7302ad8334fb2c",
   "sha256": {
-    "eira_ffi.dll": "b5d0befbb06ebd9a24103007aab533cb568d628930a26525ba57be03745afee5",
+    "eira_ffi.dll": "4603deb2f7aa93e8d0838e01d8f434c3fdc8a6e3d1d086187027bc9c484faa09",
+    "libeira_ffi-linux-x86_64.so": "b77da393ccb082938e60ece48f0b885347338209f3c8d2b98506e7f06929eaa2",
+    "libeira_ffi-linux-aarch64.so": "f162e44cdb91c0bbc3f21be5049d5f4b18d9aaaff2509479a119acc19167c22f",
     "libeira_ffi-arm64-v8a.so": "ff567b0b3906241b400ec1fe0c741eabacf3dc8130030d91989f43c936994d4a",
     "libeira_ffi-armeabi-v7a.so": "67b5e2d58e41672ee5a38108dfcffb6897f011558624bab29f8a1c250ad2cbb3",
     "libeira_ffi-x86_64.so": "50cf92c1fe8e0ec51153ed72dd41d8e1a2c55e9d981f455f79671069527fea43"
