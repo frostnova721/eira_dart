@@ -1,18 +1,21 @@
 name: eira_dart
-description: A starting point for Dart libraries or applications.
-version: 0.1.0
-# repository: https://github.com/my_org/my_repo
+description: Run Eira scripts in Dart, call Eira spells, and expose synchronous and asynchronous Dart callbacks through the native Eira runtime.
+version: 0.1.3
+repository: https://github.com/frostnova721/eira_dart
+
+platforms:
+  android:
+  linux:
+  windows:
 
 environment:
   sdk: ^3.13.1
 
-# Add regular dependencies here.
 dependencies:
   code_assets: ^2.2.0
   crypto: ^3.0.8
   ffi: ^2.2.0
   hooks: ^2.2.0
-  # path: ^1.9.0
 
 dev_dependencies:
   lints: ^6.0.0

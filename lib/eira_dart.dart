@@ -1,4 +1,4 @@
-/// Eira runtime wrapper in dart.
+/// Run Eira scripts and call Dart functions from Eira through the native runtime.
 library;
 
 export 'src/library.dart' show Eira;

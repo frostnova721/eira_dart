@@ -22,17 +22,17 @@ void main() {
 
   test('loads a provider with a host-supplied SDK scroll', () {
     final rt = Eira.load(
-      'tether provins.math; spell answer():: Num { release double(21); }',
-      modules: {'provins.math': 'forge ethereal spell double(n: Num):: Num;'},
+      'tether example.math; spell answer():: Num { release double(21); }',
+      modules: {'example.math': 'forge ethereal spell double(n: Num):: Num;'},
     );
     addTearDown(rt.dispose);
-    rt.registerSync('provins.math.double', (args) => (args.single as double) * 2);
+    rt.registerSync('example.math.double', (args) => (args.single as double) * 2);
     rt.start();
     expect(rt.cast('answer'), 42.0);
   });
 
   test('missing SDK scrolls report a compiler diagnostic', () {
-    expect(() => Eira.load('tether provins.math;'), throwsFormatException);
+    expect(() => Eira.load('tether example.math;'), throwsFormatException);
   });
 
   test('sync callbacks reply with values and propagate errors', () {

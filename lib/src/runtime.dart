@@ -7,8 +7,16 @@ import "package:ffi/ffi.dart";
 
 import "bindings.dart" as native;
 
-enum EiraStatus { done, waiting }
+/// Whether a runtime operation has finished or is waiting for more work.
+enum EiraStatus {
+  /// The operation completed.
+  done,
 
+  /// Call [EiraRuntime.resume] after pending work completes.
+  waiting,
+}
+
+/// A native Eira runtime. Call [dispose] when finished with it.
 final class EiraRuntime {
   Pointer<native.NativeRuntime> _handle;
   EiraRuntime._(this._handle);
@@ -17,10 +25,7 @@ final class EiraRuntime {
   bool _inSyncCallback = false;
 
   /// Compiles [source] with optional SDK scrolls keyed by full tether name.
-  factory EiraRuntime.load(
-    String source, {
-    Map<String, String> modules = const {},
-  }) {
+  factory EiraRuntime.load(String source, {Map<String, String> modules = const {}}) {
     if (source.contains("\u0000")) {
       throw ArgumentError('Eira source contains a NUL character.');
     }
@@ -36,14 +41,10 @@ final class EiraRuntime {
       var index = 0;
       for (final module in modules.entries) {
         if (module.key.isEmpty || module.key.contains('\u0000')) {
-          throw ArgumentError(
-            'Eira module names must be nonempty and contain no NUL.',
-          );
+          throw ArgumentError('Eira module names must be nonempty and contain no NUL.');
         }
         if (module.value.contains('\u0000')) {
-          throw ArgumentError(
-            'Eira module "${module.key}" contains a NUL character.',
-          );
+          throw ArgumentError('Eira module "${module.key}" contains a NUL character.');
         }
         moduleArray[index]
           ..name = module.key.toNativeUtf8(allocator: arena)
@@ -52,19 +53,10 @@ final class EiraRuntime {
       }
 
       try {
-        final handle = native.eiraLoad(
-          sourcePtr,
-          moduleArray,
-          moduleCount,
-          errorSlot,
-        );
+        final handle = native.eiraLoad(sourcePtr, moduleArray, moduleCount, errorSlot);
         if (handle == nullptr) {
           final error = errorSlot.value;
-          throw FormatException(
-            error == nullptr
-                ? "Could not load Eira source."
-                : error.toDartString(),
-          );
+          throw FormatException(error == nullptr ? "Could not load Eira source." : error.toDartString());
         }
 
         return EiraRuntime._(handle);
@@ -76,9 +68,7 @@ final class EiraRuntime {
 
   Pointer<native.NativeRuntime> get _liveHandle {
     if (_inSyncCallback) {
-      throw StateError(
-        'Cannot re-enter this Eira runtime during a sync callback.',
-      );
+      throw StateError('Cannot re-enter this Eira runtime during a sync callback.');
     }
     if (_handle == nullptr) {
       throw StateError("This EiraRuntime has already been disposed!");
@@ -86,8 +76,10 @@ final class EiraRuntime {
     return _handle;
   }
 
+  /// Runs the loaded script after host callbacks have been registered.
   EiraStatus start() => _readStatus(native.eiraStart(_liveHandle));
 
+  /// Advances the runtime and resolves any completed [castAsync] calls.
   EiraStatus resume() {
     final rt = _liveHandle;
     try {
@@ -123,14 +115,7 @@ final class EiraRuntime {
     _checkName(name);
     final isLong = using((arena) {
       final out = arena<Bool>();
-      _readStatus(
-        native.eiraIsLong(
-          _liveHandle,
-          name.toNativeUtf8(allocator: arena),
-          args.length,
-          out,
-        ),
-      );
+      _readStatus(native.eiraIsLong(_liveHandle, name.toNativeUtf8(allocator: arena), args.length, out));
       return out.value;
     });
     if (isLong) throw StateError("'$name' is a long spell. Use castAsync().");
@@ -144,10 +129,7 @@ final class EiraRuntime {
   }
 
   /// Completes with this cast's result, including after deferred host work.
-  Future<Object?> castAsync(
-    String name, [
-    List<Object?> args = const [],
-  ]) async {
+  Future<Object?> castAsync(String name, [List<Object?> args = const []]) async {
     final id = beginCast(name, args);
     final completer = _pending[id] = Completer<Object?>();
     try {
@@ -179,8 +161,7 @@ final class EiraRuntime {
         late List<int> payload;
         var ok = true;
         try {
-          final args =
-              EiraCodec.decode(bytes.asTypedList(len)) as List<Object?>;
+          final args = EiraCodec.decode(bytes.asTypedList(len)) as List<Object?>;
           payload = EiraCodec.encode(handler(args));
         } catch (error) {
           ok = false;
@@ -201,14 +182,8 @@ final class EiraRuntime {
     });
     try {
       using(
-        (arena) => _readStatus(
-          native.eiraRegisterSync(
-            rt,
-            name.toNativeUtf8(allocator: arena),
-            0,
-            callback.nativeFunction,
-          ),
-        ),
+        (arena) =>
+            _readStatus(native.eiraRegisterSync(rt, name.toNativeUtf8(allocator: arena), 0, callback.nativeFunction)),
       );
     } catch (_) {
       callback.close();
@@ -219,10 +194,7 @@ final class EiraRuntime {
   }
 
   /// Registers a Dart handler before module startup. Its result settles the native ticket.
-  void registerDeferred(
-    String name,
-    FutureOr<Object?> Function(List<Object?>) handler,
-  ) {
+  void registerDeferred(String name, FutureOr<Object?> Function(List<Object?>) handler) {
     final rt = _liveHandle;
     _checkName(name);
     final callback = NativeCallable<native.DeferredCallback>.isolateLocal((
@@ -248,20 +220,13 @@ final class EiraRuntime {
           _complete(ticket, ok, payload);
         });
       } catch (error) {
-        scheduleMicrotask(
-          () => _complete(ticket, false, utf8.encode(error.toString())),
-        );
+        scheduleMicrotask(() => _complete(ticket, false, utf8.encode(error.toString())));
       }
     });
     try {
       using(
         (arena) => _readStatus(
-          native.eiraRegisterDeferred(
-            rt,
-            name.toNativeUtf8(allocator: arena),
-            0,
-            callback.nativeFunction,
-          ),
+          native.eiraRegisterDeferred(rt, name.toNativeUtf8(allocator: arena), 0, callback.nativeFunction),
         ),
       );
     } catch (_) {
@@ -305,6 +270,7 @@ final class EiraRuntime {
     }
   }
 
+  /// Starts a spell and returns a handle for [pollCast].
   int beginCast(String name, [List<Object?> args = const []]) {
     final runtime = _liveHandle;
     _checkName(name);
@@ -317,18 +283,13 @@ final class EiraRuntime {
       argsPtr.asTypedList(encoded.length).setAll(0, encoded);
 
       final outHandle = arena<Uint64>();
-      final status = native.eiraCast(
-        runtime,
-        namePtr,
-        argsPtr,
-        encoded.length,
-        outHandle,
-      );
+      final status = native.eiraCast(runtime, namePtr, argsPtr, encoded.length, outHandle);
       _readStatus(status); // Throws with Eira's diagnostic on ERROR.
       return outHandle.value;
     });
   }
 
+  /// Checks a manual cast after [resume]. The value is null while waiting.
   ({EiraStatus status, Object? value}) pollCast(int handle) {
     final runtime = _liveHandle;
 
@@ -336,9 +297,7 @@ final class EiraRuntime {
       final outBytes = arena<Pointer<Uint8>>();
       final outLen = arena<Size>();
 
-      final status = _readStatus(
-        native.eiraResult(runtime, handle, outBytes, outLen),
-      );
+      final status = _readStatus(native.eiraResult(runtime, handle, outBytes, outLen));
 
       if (status == EiraStatus.waiting) {
         return (status: status, value: null);
@@ -349,12 +308,11 @@ final class EiraRuntime {
     });
   }
 
+  /// Frees native resources and fails pending casts. Safe to call repeatedly.
   void dispose() {
     if (_handle == nullptr) return;
     if (_inSyncCallback) {
-      throw StateError(
-        'Cannot dispose this Eira runtime during a sync callback.',
-      );
+      throw StateError('Cannot dispose this Eira runtime during a sync callback.');
     }
     _failPending(StateError('Eira runtime disposed'), StackTrace.current);
     native.eiraFree(_handle);
