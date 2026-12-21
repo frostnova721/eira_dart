@@ -1,4 +1,4 @@
-name: eira_dart
+name: eira
 description: Run Eira scripts in Dart, call Eira spells, and expose synchronous and asynchronous Dart callbacks through the native Eira runtime.
 version: 0.1.3
 repository: https://github.com/frostnova721/eira_dart

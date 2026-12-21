@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import "dart:ffi";
 
-import "package:eira_dart/src/codec.dart";
+import "package:eira/src/codec.dart";
 import "package:ffi/ffi.dart";
 
 import "bindings.dart" as native;

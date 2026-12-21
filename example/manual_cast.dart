@@ -1,4 +1,4 @@
-import 'package:eira_dart/eira_dart.dart';
+import 'package:eira/eira.dart';
 
 void main() {
   /// This example shows how to call the functions in eira manually

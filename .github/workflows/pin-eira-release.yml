@@ -104,7 +104,7 @@ jobs:
         run: |
           binary=libeira_ffi.so
           if [[ "$RUNNER_OS" == "Windows" ]]; then binary=eira_ffi.dll; fi
-          printf '\nhooks:\n  user_defines:\n    eira_dart:\n      ${{ matrix.override_key }}: eira/target/${{ matrix.target }}/release/%s\n' "$binary" >> pubspec.yaml
+          printf '\nhooks:\n  user_defines:\n    eira:\n      ${{ matrix.override_key }}: eira/target/${{ matrix.target }}/release/%s\n' "$binary" >> pubspec.yaml
           dart pub get
           dart analyze lib test hook
           dart test

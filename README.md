@@ -1,4 +1,4 @@
-# eira_dart
+# eira
 
 Run [Eira](https://github.com/frostnova721/eira-lang) scripts in Dart, call
 Eira functions (spells), and let scripts call back into Dart.
@@ -8,13 +8,13 @@ Eira functions (spells), and let scripts call back into Dart.
 Use Dart 3.13.1 or later in the Dart 3 series.
 
 ```sh
-dart pub add eira_dart
+dart pub add eira
 ```
 
 ## Run a script
 
 ```dart
-import 'package:eira_dart/eira_dart.dart';
+import 'package:eira/eira.dart';
 
 void main() {
   final runtime = Eira.load('chant "hello";');
@@ -40,7 +40,7 @@ Register callbacks before `start()`. Use `cast` for ordinary spells and
 `castAsync` for long spells (async functions) that can wait for a Dart future.
 
 ```dart
-import 'package:eira_dart/eira_dart.dart';
+import 'package:eira/eira.dart';
 
 Future<void> main() async {
   final runtime = Eira.load('''
@@ -72,7 +72,7 @@ From the repository root, run `dart pub get` and then choose an example.
 
 | Example | Command |
 | --- | --- |
-| [Run a script and calculate an area](example/eira_dart_example.dart) | `dart run example/eira_dart_example.dart` |
+| [Run a script and calculate an area](example/eira_example.dart) | `dart run example/eira_example.dart` |
 | [Supply a module with a synchronous Dart callback](example/modules.dart) | `dart run example/modules.dart` |
 | [Wait for an asynchronous price lookup](example/async_callback.dart) | `dart run example/async_callback.dart` |
 | [Queue two calls with beginCast, resume, and pollCast](example/manual_cast.dart) | `dart run example/manual_cast.dart` |
@@ -101,11 +101,11 @@ configuration. Local overrides bypass the download and checksum verification.
 ```yaml
 hooks:
   user_defines:
-    eira_dart:
+    eira:
       local_linux_x64_so: native/linux-x64/libeira_ffi.so
 ```
 
 ## License
 
-Both [eira_dart](LICENSE) and the [current Eira runtime](https://github.com/frostnova721/eira-lang/blob/master/LICENSE)
+Both [this project](LICENSE) and the [current Eira runtime](https://github.com/frostnova721/eira-lang/blob/master/LICENSE)
 use the MIT License.

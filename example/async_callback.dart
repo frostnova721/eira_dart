@@ -1,4 +1,4 @@
-import 'package:eira_dart/eira_dart.dart';
+import 'package:eira/eira.dart';
 
 Future<void> main() async {
   final runtime = Eira.load('''

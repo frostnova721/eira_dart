@@ -1,4 +1,4 @@
-import 'package:eira_dart/eira_dart.dart';
+import 'package:eira/eira.dart';
 
 void main() {
   // You can declare the modules with their name and eira code!

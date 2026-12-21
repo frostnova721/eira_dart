@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:ffi';
 
 import 'package:ffi/ffi.dart';
-import 'package:eira_dart/src/bindings.dart' as native;
+import 'package:eira/src/bindings.dart' as native;
 
-import 'package:eira_dart/eira_dart.dart';
+import 'package:eira/eira.dart';
 import 'package:test/test.dart';
 
 void main() {

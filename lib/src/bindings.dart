@@ -11,7 +11,7 @@ final class NativeModule extends Struct {
   external Pointer<Utf8> source;
 }
 
-const _asset = "package:eira_dart/src/bindings.dart";
+const _asset = "package:eira/src/bindings.dart";
 
 @Native<Pointer<NativeRuntime> Function(Pointer<Utf8>)>(symbol: 'eira_new', assetId: _asset)
 external Pointer<NativeRuntime> eiraNew(Pointer<Utf8> source);

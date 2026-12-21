@@ -1,4 +1,4 @@
-import "package:eira_dart/src/runtime.dart";
+import "package:eira/src/runtime.dart";
 
 /// Entry point for loading Eira scripts.
 final class Eira {

@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:eira_dart/src/codec.dart';
+import 'package:eira/src/codec.dart';
 import 'package:test/test.dart';
 
 void main() {
